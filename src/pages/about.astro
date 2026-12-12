@@ -2,6 +2,7 @@
 import { getEntry, render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PathBreadcrumb from "../components/PathBreadcrumb.astro";
+import StoryReel from "../components/StoryReel.astro";
 import { SITE } from "../site.config";
 
 const about = await getEntry("specs", "about");
@@ -14,13 +15,35 @@ const { Content } = await render(about);
     <PathBreadcrumb segments={[{ label: "about" }]} />
 
     <header class="profile">
-      <img src="/icon.jpg" alt={`${SITE.author}のアバター`} width="96" height="96" class="avatar" loading="lazy" />
+      <img
+        src="/icon.jpg"
+        alt={`${SITE.author}のアバター`}
+        width="96"
+        height="96"
+        class="avatar"
+        loading="lazy"
+      />
       <div class="profile-text">
         <p class="kicker">About</p>
         <h1 class="name">{SITE.author}</h1>
         <p class="kicker sign">{SITE.sign}</p>
       </div>
     </header>
+
+    <div class="about-story">
+      <StoryReel
+        variant="editorial"
+        layout="split"
+        eyebrow="Journey"
+        heading="運動・観劇から、研究、そしてデータの実務へ"
+        eagerFirst={true}
+        links={[
+          { href: "/tech/", label: "技術プロフィール・記事 →", primary: true },
+          { href: "/me/", label: "短い紹介・論文一覧 (/me) →" },
+          { href: "/contact/", label: "お問い合わせ →" },
+        ]}
+      />
+    </div>
 
     <div class="prose">
       <Content />
@@ -64,5 +87,9 @@ const { Content } = await render(about);
 
   .spec-page .prose {
     margin-inline: 0;
+  }
+
+  .about-story {
+    margin-bottom: 2.75rem;
   }
 </style>
