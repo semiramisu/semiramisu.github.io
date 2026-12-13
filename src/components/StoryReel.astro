@@ -1,0 +1,1019 @@
+---
+/**
+ * Video-like auto-advancing story showcase depicting the author's journey:
+ * Sports (Baseball) -> Theater -> Academic Research -> Data & ML Work.
+ *
+ * Self-contained Astro component with two visual variants:
+ * - "editorial": matches BaseLayout's Magazine Grid (paper/ink + dark mode)
+ * - "tech": matches TechLayout's dark cyan aesthetic (/me/ & /tech/)
+ */
+interface StoryActionLink {
+  href: string;
+  label: string;
+  primary?: boolean;
+}
+
+interface Props {
+  variant?: "editorial" | "tech";
+  layout?: "split" | "stacked";
+  eyebrow?: string;
+  heading?: string;
+  links?: StoryActionLink[];
+  eagerFirst?: boolean;
+  pagefindIgnore?: boolean;
+}
+
+const {
+  variant = "editorial",
+  layout = "split",
+  eyebrow = "Story",
+  heading = "これまでの歩み",
+  links = [],
+  eagerFirst = false,
+  pagefindIgnore = false,
+} = Astro.props as Props;
+
+const chapters = [
+  {
+    step: "01",
+    code: "SPORTS & ROOTS",
+    shortLabel: "01 野球・運動",
+    title: "野球をはじめ、体を動かす日々で培った土台",
+    body: "野球や水泳など、学生時代から打ち込んできた運動経験が出発点。地道な反復を続ける粘り強さと、フィールドの中で自分の役割を果たす感覚が今の礎になっています。",
+    tags: ["野球・水泳", "継続力", "チームワーク"],
+    image: "/images/story/01-sports.webp",
+    alt: "夕暮れの野球グラウンドでバットとグローブを手にするKairo",
+    motion: "zoom-in",
+  },
+  {
+    step: "02",
+    code: "THEATER & CULTURE",
+    shortLabel: "02 観劇・表現",
+    title: "観劇や音楽に触れ、人の感情と物語に惹かれる",
+    body: "劇場の空気感や生きた舞台表現に触れる観劇・音楽の体験。言葉や演出の奥にある「人の心がどう動くのか」への関心が、その後の研究テーマへとつながっていきました。",
+    tags: ["観劇・演劇", "音楽", "感情と物語"],
+    image: "/images/story/02-theater.webp",
+    alt: "劇場の客席でパンフレットを手にスポットライトの舞台を見つめるKairo",
+    motion: "pan-left",
+  },
+  {
+    step: "03",
+    code: "RESEARCH",
+    shortLabel: "03 研究・論文",
+    title: "人の感情と健康を、データとAIで解き明かす",
+    body: "大学・大学院では自然言語処理（LLM・機械学習による感情推定）と健康・活動データ分析を研究。運動や感情という身近なテーマをデータで検証し、国際会議やジャーナルで発表しました。",
+    tags: ["自然言語処理", "感情推定", "健康データ分析"],
+    image: "/images/story/03-research.webp",
+    alt: "研究室で感情ネットワークと健康データ波形を分析しながらノートを取るKairo",
+    motion: "zoom-out",
+  },
+  {
+    step: "04",
+    code: "DATA ENGINEERING & NOW",
+    shortLabel: "04 現在の仕事",
+    title: "データエンジニアリングを主軸に、現場の基盤をつくる",
+    body: "研究での分析・AI経験を活かしつつ、現在はデータエンジニアリングをメインに奮闘中。信頼できるデータ基盤やパイプラインの構築・運用を中心に、日々の学びや試行錯誤を発信しています。",
+    tags: ["Data Engineering", "データ基盤・パイプライン", "機械学習"],
+    image: "/images/story/04-work.webp",
+    alt: "朝日の差すオフィスでデータパイプラインの画面に向かい開発するKairo",
+    motion: "pan-right",
+  },
+] as const;
+---
+
+<section
+  class:list={["story-reel", `story-reel--${variant}`, `story-reel--${layout}`]}
+  data-story-reel
+  aria-label={heading}
+  {...pagefindIgnore ? { "data-pagefind-ignore": "" } : {}}
+>
+  <div class="story-header">
+    <div class="story-heading-group">
+      {
+        variant === "editorial" ? (
+          <p class="kicker">{eyebrow}</p>
+        ) : (
+          <p class="story-tech-kicker">{eyebrow}</p>
+        )
+      }
+      <h2 class="story-heading">{heading}</h2>
+    </div>
+    <div class="story-controls" aria-label="ストーリー再生コントロール">
+      <button
+        type="button"
+        class="story-ctrl-btn"
+        data-story-prev
+        aria-label="前のチャプターへ"
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        class="story-ctrl-btn story-play-btn"
+        data-story-toggle
+        aria-pressed="false"
+        aria-label="自動再生を一時停止"
+      >
+        <span class="story-play-icon" data-story-toggle-icon aria-hidden="true"
+          >⏸</span
+        >
+        <span class="story-play-label" data-story-toggle-label>Playing</span>
+      </button>
+      <button
+        type="button"
+        class="story-ctrl-btn"
+        data-story-next
+        aria-label="次のチャプターへ"
+      >
+        ›
+      </button>
+    </div>
+  </div>
+
+  <div class="story-body">
+    <div class="story-screen">
+      <div
+        class="story-progress-track"
+        role="tablist"
+        aria-label="チャプター進行バー"
+      >
+        {
+          chapters.map((chapter, index) => (
+            <button
+              type="button"
+              class:list={["story-progress-seg", { "is-active": index === 0 }]}
+              data-story-bar={index}
+              role="tab"
+              aria-selected={index === 0 ? "true" : "false"}
+              aria-label={`${chapter.shortLabel}: ${chapter.title}`}
+            >
+              <span class="story-progress-fill" data-story-fill />
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="story-badge" aria-hidden="true">
+        <span class="story-rec-dot"></span>
+        <span data-story-counter>01 / 04</span>
+      </div>
+
+      <div class="story-frames">
+        {
+          chapters.map((chapter, index) => (
+            <figure
+              class:list={[
+                "story-frame",
+                `story-frame--${chapter.motion}`,
+                { "is-active": index === 0 },
+              ]}
+              data-story-frame={index}
+              aria-hidden={index === 0 ? "false" : "true"}
+            >
+              <img
+                src={chapter.image}
+                alt={chapter.alt}
+                width="1536"
+                height="864"
+                loading={eagerFirst && index === 0 ? "eager" : "lazy"}
+                decoding="async"
+              />
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="story-deck">
+      <div
+        class="story-chapter-tabs"
+        role="tablist"
+        aria-label="経歴チャプター選択"
+      >
+        {
+          chapters.map((chapter, index) => (
+            <button
+              type="button"
+              class:list={["story-tab", { "is-active": index === 0 }]}
+              data-story-tab={index}
+              role="tab"
+              aria-selected={index === 0 ? "true" : "false"}
+            >
+              {chapter.shortLabel}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="story-panels" aria-live="polite" aria-atomic="true">
+        {
+          chapters.map((chapter, index) => (
+            <article
+              class:list={["story-panel", { "is-active": index === 0 }]}
+              data-story-panel={index}
+              aria-hidden={index === 0 ? "false" : "true"}
+            >
+              <p class="story-step-code">
+                <span>CHAPTER {chapter.step}</span>
+                <span aria-hidden="true">·</span>
+                <span>{chapter.code}</span>
+              </p>
+              <h3 class="story-title">{chapter.title}</h3>
+              <p class="story-text">{chapter.body}</p>
+              <ul class="story-tags" aria-label="キーワード">
+                {chapter.tags.map((tag) => (
+                  <li class="story-tag">{tag}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+
+      {
+        links.length > 0 && (
+          <div class="story-links">
+            {links.map((link) => (
+              <a
+                href={link.href}
+                class:list={[
+                  "story-link",
+                  { "story-link--primary": link.primary },
+                ]}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .story-reel {
+    --reel-bg: var(--bg-elevated, #fffdf7);
+    --reel-surface: var(--bg-surface, #f2e8d7);
+    --reel-text: var(--text-primary, #151515);
+    --reel-muted: var(--text-secondary, #48453f);
+    --reel-subtle: var(--text-muted, #706b62);
+    --reel-border: var(--rule-ink, #151515);
+    --reel-hairline: var(--border-subtle, #d7cdbd);
+    --reel-accent: var(--accent, #ef722a);
+    --reel-accent-on: var(--accent-text-on, #151515);
+    --reel-accent-alt: var(--accent-alt, #63c8c1);
+    --reel-shadow: var(--shadow-card, 4px 4px 0 #151515);
+    --reel-radius: var(--radius-panel, 12px);
+    --reel-border-width: 3px;
+
+    padding: clamp(1.15rem, 2.8vw, 1.85rem);
+    background: var(--reel-bg);
+    color: var(--reel-text);
+    border: var(--reel-border-width) solid var(--reel-border);
+    border-radius: var(--reel-radius);
+    box-shadow: var(--reel-shadow);
+  }
+
+  /* Tech dark theme overrides (/me/) */
+  .story-reel--tech {
+    --reel-bg: linear-gradient(
+      145deg,
+      rgb(12 26 32 / 0.82),
+      rgb(14 14 16 / 0.94)
+    );
+    --reel-surface: rgb(255 255 255 / 0.05);
+    --reel-text: #f5f5f5;
+    --reel-muted: #c7d2d6;
+    --reel-subtle: #8fa1a8;
+    --reel-border: #36525a;
+    --reel-hairline: #29383d;
+    --reel-accent: #22d3ee;
+    --reel-accent-on: #041317;
+    --reel-accent-alt: #38bdf8;
+    --reel-shadow: 0 16px 36px rgb(0 0 0 / 0.35);
+    --reel-radius: 0.85rem;
+    --reel-border-width: 1px;
+  }
+
+  .story-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--reel-hairline);
+  }
+
+  .story-heading-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .story-tech-kicker {
+    margin: 0;
+    color: #22d3ee;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .story-heading {
+    margin: 0;
+    font-size: clamp(1.2rem, 1rem + 0.9vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .story-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .story-ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 2.15rem;
+    min-height: 2.15rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--reel-border);
+    background: var(--reel-surface);
+    color: var(--reel-text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .story-ctrl-btn:hover {
+    border-color: var(--reel-accent);
+    color: var(--reel-accent);
+  }
+
+  .story-reel--editorial .story-ctrl-btn:hover {
+    background: var(--reel-accent);
+    border-color: var(--reel-border);
+    color: var(--reel-accent-on);
+  }
+
+  .story-play-label {
+    font-family: var(
+      --font-mono,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace
+    );
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Layout grid */
+  .story-body {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  @media (min-width: 880px) {
+    .story-reel--split .story-body {
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+  }
+
+  /* Screen / video viewport */
+  .story-screen {
+    position: relative;
+    border-radius: calc(var(--reel-radius) - 2px);
+    overflow: hidden;
+    background: #0b0e13;
+    border: 2px solid var(--reel-border);
+    aspect-ratio: 16 / 9;
+    isolation: isolate;
+  }
+
+  .story-reel--tech .story-screen {
+    border-width: 1px;
+  }
+
+  .story-progress-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    padding: 0.65rem 0.75rem 1.2rem;
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.68),
+      rgb(0 0 0 / 0.22) 65%,
+      transparent
+    );
+  }
+
+  .story-progress-seg {
+    position: relative;
+    height: 4px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.3);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  /* Expand touch target without thickening visual bar */
+  .story-progress-seg::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+
+  .story-progress-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: #ffffff;
+    transform-origin: left center;
+  }
+
+  .story-reel--tech .story-progress-fill {
+    background: #22d3ee;
+  }
+
+  .story-badge {
+    position: absolute;
+    top: 1.35rem;
+    left: 0.75rem;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgb(10 12 16 / 0.66);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    color: #f8fafc;
+    font-family: var(
+      --font-mono,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace
+    );
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .story-rec-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+    animation: rec-pulse 1.8s ease-in-out infinite;
+  }
+
+  .story-reel[data-paused="true"] .story-rec-dot {
+    background: #94a3b8;
+    box-shadow: none;
+    animation: none;
+  }
+
+  @keyframes rec-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .story-frames {
+    display: grid;
+    width: 100%;
+    height: 100%;
+  }
+
+  .story-frame {
+    grid-area: 1 / 1;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .story-frame.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .story-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.01);
+  }
+
+  /* Subtle video-like Ken Burns camera motion on the active slide */
+  @media (prefers-reduced-motion: no-preference) {
+    .story-frame--zoom-in.is-active img {
+      animation: kb-zoom-in 5.6s ease-out forwards;
+    }
+    .story-frame--zoom-out.is-active img {
+      animation: kb-zoom-out 5.6s ease-out forwards;
+    }
+    .story-frame--pan-left.is-active img {
+      animation: kb-pan-left 5.6s ease-out forwards;
+    }
+    .story-frame--pan-right.is-active img {
+      animation: kb-pan-right 5.6s ease-out forwards;
+    }
+
+    .story-reel[data-paused="true"] .story-frame.is-active img {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes kb-zoom-in {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.065);
+    }
+  }
+
+  @keyframes kb-zoom-out {
+    from {
+      transform: scale(1.07);
+    }
+    to {
+      transform: scale(1.005);
+    }
+  }
+
+  @keyframes kb-pan-left {
+    from {
+      transform: scale(1.065) translateX(1.3%);
+    }
+    to {
+      transform: scale(1.065) translateX(-1.3%);
+    }
+  }
+
+  @keyframes kb-pan-right {
+    from {
+      transform: scale(1.065) translateX(-1.3%);
+    }
+    to {
+      transform: scale(1.065) translateX(1.3%);
+    }
+  }
+
+  /* Right / bottom narrative deck */
+  .story-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .story-chapter-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  @media (min-width: 520px) {
+    .story-chapter-tabs {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 880px) {
+    .story-reel--split .story-chapter-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .story-tab {
+    padding: 0.42rem 0.6rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--reel-hairline);
+    background: var(--reel-surface);
+    color: var(--reel-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .story-tab:hover {
+    border-color: var(--reel-border);
+    color: var(--reel-text);
+  }
+
+  .story-tab.is-active {
+    background: var(--reel-accent);
+    border-color: var(--reel-border);
+    color: var(--reel-accent-on);
+  }
+
+  .story-reel--editorial .story-tab.is-active {
+    box-shadow: 2px 2px 0 var(--reel-border);
+  }
+
+  /* Stacked grid panels prevent height jumps during auto-playback */
+  .story-panels {
+    display: grid;
+  }
+
+  .story-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition:
+      opacity 360ms ease,
+      transform 360ms ease,
+      visibility 360ms;
+    pointer-events: none;
+  }
+
+  .story-panel.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .story-step-code {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    font-family: var(
+      --font-mono,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace
+    );
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--reel-accent);
+  }
+
+  .story-reel--editorial .story-step-code {
+    color: var(--text-muted);
+  }
+
+  .story-title {
+    margin: 0.4rem 0 0.55rem;
+    font-size: clamp(1.08rem, 0.96rem + 0.55vw, 1.32rem);
+    font-weight: 800;
+    line-height: 1.45;
+    color: var(--reel-text);
+  }
+
+  .story-text {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: var(--reel-muted);
+  }
+
+  .story-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0.85rem 0 0;
+    padding: 0;
+  }
+
+  .story-tag {
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--reel-hairline);
+    background: var(--reel-surface);
+    color: var(--reel-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .story-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--reel-hairline);
+  }
+
+  .story-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.35rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--reel-border);
+    background: var(--reel-surface);
+    color: var(--reel-text);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      transform 140ms ease,
+      box-shadow 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .story-link--primary {
+    background: var(--reel-accent);
+    color: var(--reel-accent-on);
+  }
+
+  .story-reel--editorial .story-link {
+    border-width: 2px;
+    box-shadow: 2px 2px 0 var(--reel-border);
+  }
+
+  .story-reel--editorial .story-link:hover {
+    color: var(--reel-text);
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--reel-border);
+  }
+
+  .story-reel--editorial .story-link--primary:hover {
+    color: var(--reel-accent-on);
+  }
+
+  .story-reel--tech .story-link:hover {
+    border-color: var(--reel-accent);
+    color: var(--reel-accent);
+  }
+
+  .story-reel--tech .story-link--primary:hover {
+    background: #67e8f9;
+    border-color: #67e8f9;
+    color: #041317;
+  }
+</style>
+
+<script>
+  const DURATION_MS = 5200;
+
+  function initStoryReels() {
+    const reels = document.querySelectorAll<HTMLElement>("[data-story-reel]");
+    const reducedMotion = matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    reels.forEach((reel) => {
+      if (reel.dataset.initialized === "true") return;
+      reel.dataset.initialized = "true";
+
+      const frames = Array.from(
+        reel.querySelectorAll<HTMLElement>("[data-story-frame]"),
+      );
+      const panels = Array.from(
+        reel.querySelectorAll<HTMLElement>("[data-story-panel]"),
+      );
+      const tabs = Array.from(
+        reel.querySelectorAll<HTMLButtonElement>("[data-story-tab]"),
+      );
+      const bars = Array.from(
+        reel.querySelectorAll<HTMLButtonElement>("[data-story-bar]"),
+      );
+      const fills = Array.from(
+        reel.querySelectorAll<HTMLElement>("[data-story-fill]"),
+      );
+      const counter = reel.querySelector<HTMLElement>("[data-story-counter]");
+      const toggleBtn = reel.querySelector<HTMLButtonElement>(
+        "[data-story-toggle]",
+      );
+      const toggleIcon = reel.querySelector<HTMLElement>(
+        "[data-story-toggle-icon]",
+      );
+      const toggleLabel = reel.querySelector<HTMLElement>(
+        "[data-story-toggle-label]",
+      );
+      const prevBtn =
+        reel.querySelector<HTMLButtonElement>("[data-story-prev]");
+      const nextBtn =
+        reel.querySelector<HTMLButtonElement>("[data-story-next]");
+
+      const total = frames.length;
+      if (total === 0) return;
+
+      let current = 0;
+      let elapsed = 0;
+      let userPaused = reducedMotion;
+      let inView = true;
+      let preloaded = false;
+      let lastTick = performance.now();
+      let rafId = 0;
+
+      function preloadFrames() {
+        if (preloaded) return;
+        preloaded = true;
+        frames.forEach((frame) => {
+          const img = frame.querySelector("img");
+          if (img && img.loading !== "eager") {
+            img.loading = "eager";
+          }
+        });
+      }
+
+      function updatePauseUI() {
+        reel.dataset.paused = userPaused ? "true" : "false";
+        if (toggleBtn) {
+          toggleBtn.setAttribute("aria-pressed", userPaused ? "true" : "false");
+          toggleBtn.setAttribute(
+            "aria-label",
+            userPaused ? "自動再生を開始" : "自動再生を一時停止",
+          );
+        }
+        if (toggleIcon) toggleIcon.textContent = userPaused ? "▶" : "⏸";
+        if (toggleLabel)
+          toggleLabel.textContent = userPaused ? "Paused" : "Playing";
+      }
+
+      function renderProgress() {
+        const pct = Math.min(100, Math.max(0, (elapsed / DURATION_MS) * 100));
+        fills.forEach((fill, idx) => {
+          if (idx < current) fill.style.width = "100%";
+          else if (idx > current) fill.style.width = "0%";
+          else fill.style.width = `${pct}%`;
+        });
+      }
+
+      function goTo(index: number) {
+        current = ((index % total) + total) % total;
+        elapsed = 0;
+
+        frames.forEach((frame, idx) => {
+          const active = idx === current;
+          frame.classList.toggle("is-active", active);
+          frame.setAttribute("aria-hidden", active ? "false" : "true");
+          if (active) {
+            // Restart Ken Burns animation cleanly when re-entering a slide
+            const img = frame.querySelector("img");
+            if (img) {
+              img.style.animation = "none";
+              void img.offsetWidth;
+              img.style.animation = "";
+            }
+          }
+        });
+
+        panels.forEach((panel, idx) => {
+          const active = idx === current;
+          panel.classList.toggle("is-active", active);
+          panel.setAttribute("aria-hidden", active ? "false" : "true");
+        });
+
+        tabs.forEach((tab, idx) => {
+          const active = idx === current;
+          tab.classList.toggle("is-active", active);
+          tab.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        bars.forEach((bar, idx) => {
+          const active = idx === current;
+          bar.classList.toggle("is-active", active);
+          bar.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        if (counter) {
+          counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+        }
+
+        renderProgress();
+      }
+
+      function tick(now: number) {
+        const delta = Math.min(120, now - lastTick);
+        lastTick = now;
+
+        if (!userPaused && inView && !document.hidden) {
+          elapsed += delta;
+          if (elapsed >= DURATION_MS) {
+            goTo(current + 1);
+          } else {
+            renderProgress();
+          }
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => {
+          goTo(idx);
+        });
+      });
+
+      bars.forEach((bar, idx) => {
+        bar.addEventListener("click", () => {
+          goTo(idx);
+        });
+      });
+
+      prevBtn?.addEventListener("click", () => {
+        goTo(current - 1);
+      });
+
+      nextBtn?.addEventListener("click", () => {
+        goTo(current + 1);
+      });
+
+      toggleBtn?.addEventListener("click", () => {
+        userPaused = !userPaused;
+        lastTick = performance.now();
+        updatePauseUI();
+      });
+
+      if ("IntersectionObserver" in window) {
+        const preloadObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              preloadFrames();
+              preloadObserver.disconnect();
+            }
+          },
+          { rootMargin: "400px 0px" },
+        );
+        preloadObserver.observe(reel);
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              inView = entry.isIntersecting;
+              lastTick = performance.now();
+            });
+          },
+          { threshold: 0.25 },
+        );
+        observer.observe(reel);
+      } else {
+        preloadFrames();
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        lastTick = performance.now();
+      });
+
+      updatePauseUI();
+      goTo(0);
+      rafId = requestAnimationFrame(tick);
+
+      window.addEventListener(
+        "pagehide",
+        () => {
+          cancelAnimationFrame(rafId);
+        },
+        { once: true },
+      );
+    });
+  }
+
+  initStoryReels();
+</script>

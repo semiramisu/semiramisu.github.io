@@ -1,5 +1,6 @@
 ---
 import TechLayout from "../layouts/TechLayout.astro";
+import StoryReel from "../components/StoryReel.astro";
 import { SITE, TECH_PROFILE } from "../site.config";
 
 const description =
@@ -103,6 +104,21 @@ const readingLinks = [
       </p>
       <a class="research-jump" href="#research">研究・論文を見る ↓</a>
     </header>
+
+    <div class="me-story">
+      <StoryReel
+        variant="tech"
+        layout="stacked"
+        eyebrow="Story"
+        heading="これまでの歩み"
+        eagerFirst={true}
+        links={[
+          { href: "#research", label: "研究・論文一覧へ ↓", primary: true },
+          { href: "/tech/", label: "Tech Profile ↗" },
+          { href: "/", label: "個人ブログを見る ↗" },
+        ]}
+      />
+    </div>
 
     <section class="profile-section" aria-labelledby="reading-title">
       <h2 id="reading-title">記事を読む</h2>
@@ -240,6 +256,10 @@ const readingLinks = [
   .profile-section {
     margin-top: 2rem;
     scroll-margin-top: 1.5rem;
+  }
+
+  .me-story {
+    margin-top: 2rem;
   }
 
   h2 {

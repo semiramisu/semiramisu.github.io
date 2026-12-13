@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PostCard from "../components/PostCard.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import NewsletterForm from "../components/NewsletterForm.astro";
+import StoryReel from "../components/StoryReel.astro";
 import { SITE } from "../site.config";
 import { getPublishedPosts, countCategories } from "../utils/content";
 import {
@@ -97,6 +98,21 @@ const jsonLd = {
         </div>
       </div>
     </section>
+
+    <div class="story-showcase">
+      <StoryReel
+        variant="editorial"
+        layout="split"
+        eyebrow="Story"
+        heading="これまでの歩み — 運動・観劇・研究から現在の仕事へ"
+        pagefindIgnore={true}
+        links={[
+          { href: "/about/", label: "詳しい自己紹介 →", primary: true },
+          { href: "/tech/", label: "Tech / 研究 →" },
+          { href: "/me/", label: "リンク集 (/me) →" },
+        ]}
+      />
+    </div>
 
     <section class="feature" aria-label="特集">
       <hr class="rule-heavy" />
@@ -404,7 +420,16 @@ const jsonLd = {
     }
   }
 
+  /* ---------- story showcase ---------- */
+  .story-showcase {
+    margin-top: 2.25rem;
+  }
+
   /* ---------- feature ---------- */
+  .feature {
+    margin-top: 2.75rem;
+  }
+
   .feature-kicker {
     display: block;
     padding-top: 0.8rem;
